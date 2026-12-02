@@ -61,11 +61,14 @@ func main() {
 	}
 
 	r := mux.NewRouter()
-
-	// Apply rate limiting to all routes
+	// Apply token bucket rate limiting to all routes
 	r.Use(utils.RateLimitMiddleware)
 
-	r.HandleFunc("/login", auth.HandleLogin).Methods("POST", "OPTIONS")
+	// Apply rate limiting to login endpoint
+	loginRouter := r.PathPrefix("/").Subrouter()
+	loginRouter.Use(auth.LoginRateLimitMiddleware)
+	loginRouter.HandleFunc("/login", auth.HandleLogin).Methods("POST", "OPTIONS")
+
 	r.HandleFunc("/logout", auth.HandleLogout).Methods("POST", "OPTIONS")
 	r.HandleFunc("/refresh", auth.HandleTokenRefresh).Methods("POST", "OPTIONS")
 
