@@ -8,6 +8,7 @@ import (
 	"go_dm_api/auth"
 	"go_dm_api/config"
 	"go_dm_api/domain"
+	"go_dm_api/utils"
 	"log"
 	"net/http"
 
@@ -60,6 +61,9 @@ func main() {
 	}
 
 	r := mux.NewRouter()
+
+	// Apply rate limiting to all routes
+	r.Use(utils.RateLimitMiddleware)
 
 	r.HandleFunc("/login", auth.HandleLogin).Methods("POST", "OPTIONS")
 	r.HandleFunc("/logout", auth.HandleLogout).Methods("POST", "OPTIONS")

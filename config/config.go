@@ -9,9 +9,10 @@ import (
 )
 
 type Config struct {
-	Server   Server   `yaml:"server"`
-	Database Database `yaml:"database"`
-	JWT      JWT      `yaml:"jwt"`
+	Server    Server    `yaml:"server"`
+	Database  Database  `yaml:"database"`
+	JWT       JWT       `yaml:"jwt"`
+	RateLimit RateLimit `yaml:"rateLimit"`
 }
 
 type Server struct {
@@ -33,6 +34,11 @@ type JWT struct {
 	Secret string `yaml:"secret"`
 }
 
+type RateLimit struct {
+	RequestsPerSecond float64 `yaml:"requestsPerSecond"`
+	Burst             int     `yaml:"burst"`
+}
+
 var currentConfig = Config{
 	Server: Server{
 		Address: ":8090",
@@ -44,6 +50,10 @@ var currentConfig = Config{
 		Password: "pass",
 		DB:       "dm_campaign_manager",
 		Driver:   "mysql",
+	},
+	RateLimit: RateLimit{
+		RequestsPerSecond: 10,
+		Burst:             20,
 	},
 }
 
@@ -83,7 +93,29 @@ func InitConfig() {
 		currentConfig.Database.DB = GetEnv("DB_NAME", "dm_campaign_manager")
 		currentConfig.Database.Username = GetEnv("DB_USERNAME", "db")
 		currentConfig.Database.Password = GetEnv("DB_PASSWORD", "pass")
+		currentConfig.RateLimit.RequestsPerSecond = getFloatEnv("RATE_LIMIT_RPS", 10)
+		currentConfig.RateLimit.Burst = getIntEnv("RATE_LIMIT_BURST", 20)
 	}
+}
+
+func getFloatEnv(key string, fallback float64) float64 {
+	if value, ok := os.LookupEnv(key); ok {
+		var f float64
+		if _, err := fmt.Sscanf(value, "%f", &f); err == nil {
+			return f
+		}
+	}
+	return fallback
+}
+
+func getIntEnv(key string, fallback int) int {
+	if value, ok := os.LookupEnv(key); ok {
+		var i int
+		if _, err := fmt.Sscanf(value, "%d", &i); err == nil {
+			return i
+		}
+	}
+	return fallback
 }
 
 func Cfg() Config {
