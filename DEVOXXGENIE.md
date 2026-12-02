@@ -3,7 +3,7 @@
 ## Project Guidelines
 
 ### Build Commands
-
+These commands are defined in `mise.toml`
 - **Build:** `mise run build`
 - **Test:** `mise run test`
 - **Single Test:** `mise run test --tests ClassName.methodName`
@@ -21,3 +21,23 @@
 - **Imports:** Organize imports and avoid wildcard imports
 - **Exception Handling:** Prefer specific exceptions and document throws
 
+### Project Tree
+
+```
+go-dm-api/
+  db/
+    migrations/
+  api/
+  cmd/
+    argon_hasher/
+  tmp/
+  auth/
+  utils/
+  config/
+    config.yml
+  domain/
+  ollama.md
+  README.md
+  DEVOXXGENIE.md
+
+```

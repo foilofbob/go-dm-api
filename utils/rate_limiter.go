@@ -2,11 +2,9 @@ package utils
 
 import (
 	"encoding/json"
-	"net"
-	"net/http"
-	"strings"
-
 	"go_dm_api/config"
+	"log"
+	"net/http"
 
 	"golang.org/x/time/rate"
 )
@@ -29,30 +27,10 @@ func RateLimitMiddleware(next http.Handler) http.Handler {
 			json.NewEncoder(w).Encode(map[string]string{
 				"error": "Rate limit exceeded. Please try again later.",
 			})
+			log.Println("Global rate limiter tripped")
 			return
 		}
 
 		next.ServeHTTP(w, r)
 	})
-}
-
-// extractIP returns the client's IP address, checking common proxy headers first.
-func extractIP(r *http.Request) string {
-	// Check X-Forwarded-For header (for proxied requests)
-	if xff := r.Header.Get("X-Forwarded-For"); xff != "" {
-		parts := strings.Split(xff, ",")
-		return strings.TrimSpace(parts[0])
-	}
-
-	// Check X-Real-IP header
-	if xri := r.Header.Get("X-Real-IP"); xri != "" {
-		return xri
-	}
-
-	// Fall back to RemoteAddr
-	ip, _, err := net.SplitHostPort(r.RemoteAddr)
-	if err != nil {
-		return r.RemoteAddr
-	}
-	return ip
 }

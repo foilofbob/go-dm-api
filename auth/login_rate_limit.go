@@ -1,7 +1,9 @@
 package auth
 
 import (
+	"fmt"
 	"go_dm_api/utils"
+	"log"
 	"net/http"
 	"strings"
 	"sync"
@@ -38,6 +40,7 @@ func LoginRateLimitMiddleware(next http.Handler) http.Handler {
 		ip := getClientIP(r)
 
 		if !loginRateLimiter.isAllowed(ip, 5, 15*time.Minute) {
+			log.Println(fmt.Sprintf("Too many login attempts from: %s", ip))
 			http.Error(w, "Too Many Login Attempts", http.StatusTooManyRequests)
 			return
 		}
