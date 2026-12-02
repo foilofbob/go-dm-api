@@ -61,7 +61,11 @@ func main() {
 
 	r := mux.NewRouter()
 
-	r.HandleFunc("/login", auth.HandleLogin).Methods("POST", "OPTIONS")
+	// Apply rate limiting to login endpoint
+	loginRouter := r.PathPrefix("/").Subrouter()
+	loginRouter.Use(auth.LoginRateLimitMiddleware)
+	loginRouter.HandleFunc("/login", auth.HandleLogin).Methods("POST", "OPTIONS")
+
 	r.HandleFunc("/logout", auth.HandleLogout).Methods("POST", "OPTIONS")
 	r.HandleFunc("/refresh", auth.HandleTokenRefresh).Methods("POST", "OPTIONS")
 
